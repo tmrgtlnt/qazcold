@@ -62,14 +62,13 @@ const P = {
   chip:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4', edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
 };
 const Icon = ({n, s=18}) => h('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:P[n]}));
-const Logo = ({s=34}) => h('svg',{width:s,height:s,viewBox:'0 0 32 32','aria-hidden':true},
-  h('defs', null, h('linearGradient', {id:'lg', x1:0, y1:0, x2:1, y2:1}, h('stop', {offset:0, stopColor:'#3aa9d9'}), h('stop', {offset:1, stopColor:'#7fdcff'}))),
-  h('rect',{width:32,height:32,rx:10,fill:'url(#lg)'}),
-  h('path',{d:'M16 6v20M7.3 11l17.4 10M7.3 21l17.4-10M13 7.5l3 2.5 3-2.5M13 24.5l3-2.5 3 2.5',stroke:'#04131c',strokeWidth:2.2,fill:'none',strokeLinecap:'round'}));
+const Logo = ({s=28}) => h('svg',{width:s,height:s,viewBox:'0 0 32 32','aria-hidden':true},
+  h('rect',{width:32,height:32,rx:6,fill:'#1f5f99'}),
+  h('path',{d:'M16 6v20M7.3 11l17.4 10M7.3 21l17.4-10M13 7.5l3 2.5 3-2.5M13 24.5l3-2.5 3 2.5',stroke:'#fff',strokeWidth:2,fill:'none',strokeLinecap:'round'}));
 
 /* ---- снег на фоне ---- */
 const FLAKES = Array.from({length:34}, (_, i) => ({'--x':(i * 37 % 100) + '%', '--s':(2 + i % 4) + 'px', '--d':(14 + i * 7 % 18) + 's', '--dl':(-i * 1.7) + 's', '--dx':((i % 5) - 2) * 30 + 'px'}));
-const Sky = () => h('div', {className:'sky', 'aria-hidden':true}, ...FLAKES.map((s, i) => h('i', {key:i, className:'flake', style:s})));
+const Sky = () => null;
 
 /* ---- анимированное число ---- */
 function useCount(n){
@@ -82,7 +81,7 @@ function useCount(n){
   }, [n]);
   return v;
 }
-const Num = ({n, style}) => h('span', {className:'num', style}, useCount(n));
+const Num = ({n, style}) => h('span', {className:'num', style}, n);
 
 /* ---- мини-график ---- */
 function Spark({points, e, status}){
@@ -96,10 +95,10 @@ function Spark({points, e, status}){
   area = d + ` L100 30 L0 30 Z`;
   const gid = 'sg' + e.id + status;
   return h('svg', {className:'spark s-' + status, viewBox:'0 0 100 30', preserveAspectRatio:'none', 'aria-hidden':true},
-    h('defs', null, h('linearGradient', {id:gid, x1:0, y1:0, x2:0, y2:1}, h('stop', {offset:0, stopColor:'var(--c)', stopOpacity:.35}), h('stop', {offset:1, stopColor:'var(--c)', stopOpacity:0}))),
+    h('defs', null, h('linearGradient', {id:gid, x1:0, y1:0, x2:0, y2:1}, h('stop', {offset:0, stopColor:'var(--c)', stopOpacity:.15}), h('stop', {offset:1, stopColor:'var(--c)', stopOpacity:0}))),
     h('rect', {x:0, width:100, y:y(e.max_temp), height:Math.max(0, y(e.min_temp) - y(e.max_temp)), fill:'var(--ok)', opacity:.1}),
     h('path', {d:area, fill:`url(#${gid})`}),
-    h('path', {d, fill:'none', stroke:'var(--c)', strokeWidth:2, vectorEffect:'non-scaling-stroke', strokeLinejoin:'round'}));
+    h('path', {d, fill:'none', stroke:'var(--c)', strokeWidth:1.5, vectorEffect:'non-scaling-stroke', strokeLinejoin:'round'}));
 }
 
 /* ---- приложение ---- */
@@ -262,13 +261,13 @@ function App(){
     items.length ? (view === 'tiles' ? tiles(items) : table(items)) : h('div', {className:'empty'}, 'Оборудование не найдено'));
 
   /* ---- экраны входа ---- */
-  if(token === 'checking') return h(React.Fragment, null, h(Sky), h('div', {className:'checking'}, h('div', {style:{textAlign:'center'}}, h(Logo, {s:56}), h('p', {className:'num'}, 'Проверка входа…'))));
+  if(token === 'checking') return h(React.Fragment, null, h(Sky), h('div', {className:'checking'}, h('div', {style:{textAlign:'center'}}, h(Logo, {s:36}), h('p', {className:'num'}, 'Проверка входа…'))));
   if(LIVE && !token) return h(React.Fragment, null, h(Sky), h(Login, {onDone: async () => {setErr(''); setToken('session'); await refresh()}}));
 
   const total = Math.max(eq.length, 1);
-  const stats = [[eq.length, 'Единиц оборудования', 'Во всей сети', 'var(--ice)', 'equipment'], [eq.filter(e => e.status === 'NORMAL').length, 'Работают в норме', 'Температура в пределах', 'var(--ok)', 'equipment'], [alarms.length, 'Активных аварий', 'Требуют внимания', 'var(--crit)', 'alarms'], [eq.filter(e => ['OFFLINE','SENSOR_ERROR'].includes(e.status)).length, 'Нет данных', 'Связь или датчик', 'var(--err)', 'alarms']];
+  const stats = [[eq.length, 'Единиц оборудования', 'Во всей сети', 'var(--ink)', 'equipment'], [eq.filter(e => e.status === 'NORMAL').length, 'Работают в норме', 'Температура в пределах', 'var(--ok)', 'equipment'], [alarms.length, 'Активных аварий', 'Требуют внимания', 'var(--crit)', 'alarms'], [eq.filter(e => ['OFFLINE','SENSOR_ERROR'].includes(e.status)).length, 'Нет данных', 'Связь или датчик', 'var(--err)', 'alarms']];
   const donut = (n, c) => h('svg', {viewBox:'0 0 42 42', 'aria-hidden':true}, h('circle', {cx:21, cy:21, r:16, fill:'none', stroke:'var(--line)', strokeWidth:5}),
-    h('circle', {cx:21, cy:21, r:16, fill:'none', stroke:c, strokeWidth:5, strokeLinecap:'round', strokeDasharray:`${n / total * 100.5} 100.5`, transform:'rotate(-90 21 21)', style:{filter:`drop-shadow(0 0 4px ${c})`, transition:'stroke-dasharray .7s'}}));
+    h('circle', {cx:21, cy:21, r:16, fill:'none', stroke:c, strokeWidth:5, strokeLinecap:'butt', strokeDasharray:`${n / total * 100.5} 100.5`, transform:'rotate(-90 21 21)', style:{transition:'stroke-dasharray .4s'}}));
 
   return h(React.Fragment, null, h(Sky), h('div', {className:'app'},
     h('aside', {className:'glass'},
@@ -373,10 +372,10 @@ function Gauge({e}){
   const arc = (a, b, r) => {const [x1, y1] = pt(a, r), [x2, y2] = pt(b, r); return `M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`};
   const t = e.temperature;
   return h('svg', {className:'gauge', viewBox:'0 0 200 136', role:'img', 'aria-label':'Текущая температура ' + temp(e)},
-    h('path', {d:arc(lo, hi, 80), stroke:'var(--line)', strokeWidth:14, fill:'none', strokeLinecap:'round'}),
+    h('path', {d:arc(lo, hi, 80), stroke:'var(--line)', strokeWidth:14, fill:'none'}),
     h('path', {d:arc(e.min_temp - m, e.max_temp + m, 80), stroke:'var(--warn)', strokeOpacity:.35, strokeWidth:14, fill:'none'}),
-    h('path', {d:arc(e.min_temp, e.max_temp, 80), stroke:'var(--ok)', strokeWidth:14, fill:'none', style:{filter:'drop-shadow(0 0 6px var(--ok))'}}),
-    t !== null && (() => {const [x, y] = pt(t, 80); return h('circle', {cx:x, cy:y, r:10, fill:'var(--c)', stroke:'var(--ice-ink)', strokeWidth:3, style:{filter:'drop-shadow(0 0 8px var(--c))'}})})(),
+    h('path', {d:arc(e.min_temp, e.max_temp, 80), stroke:'var(--ok)', strokeWidth:14, fill:'none'}),
+    t !== null && (() => {const [x, y] = pt(t, 80); return h('circle', {cx:x, cy:y, r:8, fill:'var(--c)', stroke:'var(--panel)', strokeWidth:3})})(),
     h('text', {x:100, y:104, textAnchor:'middle', className:'v'}, temp(e)),
     h('text', {x:20, y:126, textAnchor:'middle', fontSize:11, fill:'var(--soft)'}, lo + '°'), h('text', {x:180, y:126, textAnchor:'middle', fontSize:11, fill:'var(--soft)'}, hi + '°'));
 }
@@ -395,11 +394,11 @@ function Login({onDone}){
   }
   return h('div', {className:'login'},
     h('div', {className:'pitch rise'},
-      h('div', {className:'brand', style:{padding:0}}, h(Logo, {s:44}), h('h2', {style:{fontSize:26}}, 'QazCold')),
-      h('h1', null, 'Каждая витрина ', h('em', null, 'под контролем')),
-      h('p', null, 'Карта магазинов, аварии в реальном времени и история показаний датчиков DS18B20 — для сети холодильного оборудования Казахстана.'),
-      h('div', {className:'feats'}, ...['Алматы', 'Астана', 'Шымкент', 'Обновление каждые 30 с'].map(t => h('span', {key:t, className:'glass'}, t)))),
-    h('form', {className:'glass rise', style:{'--i':2}, onSubmit:submit},
+      h('div', {className:'brand'}, h(Logo, {s:32}), h('h2', {style:{fontSize:20}}, 'QazCold')),
+      h('h1', null, 'Система мониторинга ', h('em', null, 'холодильного оборудования')),
+      h('p', null, 'Контроль температуры холодильных витрин и морозильных камер торговой сети: карта объектов, активные аварии, история показаний датчиков DS18B20.'),
+      h('div', {className:'feats'}, ...['Алматы', 'Астана', 'Шымкент', 'Обновление каждые 30 с', 'Ролевой доступ'].map(t => h('span', {key:t}, t)))),
+    h('form', {className:'glass', onSubmit:submit},
       h('h2', null, 'Вход'), h('p', {className:'muted'}, 'Вход в систему мониторинга'),
       h('div', {className:'form'},
         h('label', null, 'Логин', h('input', {name:'username', autoComplete:'username', required:true, autoFocus:true})),
@@ -463,10 +462,10 @@ function MapView({stores, eq, onSelect}){
     map.fitBounds(L.latLngBounds(KZ), {padding:[30, 30], animate:false});
     L.control.zoom({position:'topright'}).addTo(map);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap', maxZoom:18, className: dark ? 'tiles-dark' : 'tiles-light'}).addTo(map);
-    L.polygon(KZ, {color: dark ? '#7fdcff' : '#0a7fc0', weight:1.5, fillColor: dark ? '#7fdcff' : '#38b6e8', fillOpacity:.08, interactive:false}).addTo(map);
+    L.polygon(KZ, {color: dark ? '#5aa2e0' : '#1f5f99', weight:1.2, fillColor: dark ? '#5aa2e0' : '#1f5f99', fillOpacity:.05, interactive:false}).addTo(map);
     stores.forEach(s => {
       const items = eq.filter(e => e.store_id === s.id), worst = items.reduce((a, e) => rank[e.status] > rank[a] ? e.status : a, 'NORMAL');
-      const icon = L.divIcon({className:'', iconSize:[22, 22], iconAnchor:[11, 11], html:`<span class="pin s-${worst}${worst !== 'NORMAL' ? ' alarm' : ''}"></span>`});
+      const icon = L.divIcon({className:'', iconSize:[16, 16], iconAnchor:[8, 8], html:`<span class="pin s-${worst}${worst !== 'NORMAL' ? ' alarm' : ''}"></span>`});
       const marker = L.marker([s.lat, s.lng], {icon, keyboard:true, title:s.name}).addTo(map);
       const box = document.createElement('div'); box.textContent = s.city + ' · ' + s.name + ' · ' + items.length + ' ед.';
       marker.bindTooltip(box, {direction:'top', offset:[0, -12]}).on('click', () => cb.current(s));
@@ -494,14 +493,14 @@ function Chart({points, e}){
   const st = status(e);
   return h('div', {className:'chart-wrap s-' + st, ref},
     h('svg', {className:'chart', viewBox:`0 0 ${w} ${H}`, role:'img', 'aria-label':'История температуры', onMouseMove:move, onMouseLeave:() => setHover(null), onTouchMove:ev => move(ev.touches[0])},
-      h('defs', null, h('linearGradient', {id:'cg', x1:0, y1:0, x2:0, y2:1}, h('stop', {offset:0, stopColor:'var(--ice)', stopOpacity:.35}), h('stop', {offset:1, stopColor:'var(--ice)', stopOpacity:0}))),
+      h('defs', null, h('linearGradient', {id:'cg', x1:0, y1:0, x2:0, y2:1}, h('stop', {offset:0, stopColor:'var(--acc)', stopOpacity:.14}), h('stop', {offset:1, stopColor:'var(--acc)', stopOpacity:0}))),
       h('rect', {x:L0, y:y(e.max_temp), width:R - L0, height:y(e.min_temp) - y(e.max_temp), fill:'var(--ok)', opacity:.12, rx:4}),
       ...[e.max_temp, e.min_temp].map(v => h('line', {key:'b' + v, x1:L0, x2:R, y1:y(v), y2:y(v), stroke:'var(--ok)', strokeDasharray:'4 5', strokeWidth:1.2})),
       ...[lo, (lo + hi) / 2, hi].map(v => h('g', {key:v}, h('line', {x1:L0, x2:R, y1:y(v), y2:y(v), stroke:'var(--line)'}), h('text', {x:4, y:y(v) + 4, fontSize:12, fill:'var(--soft)'}, v.toFixed(1) + '°'))),
       ...segs.map((s, i) => h('path', {key:'a' + i, d:line(s) + ` L${s[s.length - 1][0]} 236 L${s[0][0]} 236 Z`, fill:'url(#cg)'})),
-      ...segs.map((s, i) => h('path', {key:'l' + i, d:line(s), fill:'none', stroke:'var(--ice)', strokeWidth:2.6, strokeLinejoin:'round', style:{filter:'drop-shadow(0 0 6px var(--ice))'}})),
+      ...segs.map((s, i) => h('path', {key:'l' + i, d:line(s), fill:'none', stroke:'var(--acc)', strokeWidth:2, strokeLinejoin:'round'})),
       ...[0, Math.floor(points.length / 2), points.length - 1].map((i, k) => h('text', {key:i, x:x(i), y:268, textAnchor:['start', 'middle', 'end'][k], fontSize:12, fill:'var(--soft)'}, fmt(points[i].timestamp))),
-      hp && h('g', null, h('line', {x1:x(hover), x2:x(hover), y1:16, y2:236, stroke:'var(--ink)', strokeOpacity:.25}), hp.temperature !== null && h('circle', {cx:x(hover), cy:y(hp.temperature), r:6, fill:'var(--ice)', stroke:'var(--ice-ink)', strokeWidth:2}))),
+      hp && h('g', null, h('line', {x1:x(hover), x2:x(hover), y1:16, y2:236, stroke:'var(--ink)', strokeOpacity:.25}), hp.temperature !== null && h('circle', {cx:x(hover), cy:y(hp.temperature), r:5, fill:'var(--acc)', stroke:'var(--panel)', strokeWidth:2}))),
     hp && h('div', {className:'tip', style:{left:Math.min(Math.max(x(hover), 80), w - 80), top: hp.temperature !== null ? y(hp.temperature) : 120}}, fmt(hp.timestamp) + ' · ' + (hp.temperature === null ? 'нет данных' : hp.temperature.toFixed(1) + '°C')));
 }
 
